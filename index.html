@@ -111,6 +111,39 @@ tr:last-child td{border-bottom:0}
  #main{padding:18px 14px 60px}
  .flex{flex-direction:column}
 }
+
+#main{max-width:1280px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:24px 28px;margin-bottom:18px;color:#fff;background:linear-gradient(120deg,#F26A2E 0%,#F58B45 50%,#E5487A 115%);box-shadow:0 14px 30px rgba(242,106,31,.28)}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#fff;opacity:.12}
+.hero:before{width:220px;height:220px;right:-50px;top:-90px}.hero:after{width:140px;height:140px;right:150px;bottom:-80px}
+.hero small{opacity:.9;font-size:13.5px}.hero h2{margin:2px 0 4px;font-size:26px;font-weight:700}.hero p{margin:0;opacity:.95}
+.hq{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+.hq button{border:0;border-radius:12px;padding:9px 15px;font-weight:600;font-size:14px;background:rgba(255,255,255,.22);color:#fff;transition:background .15s}
+.hq button:hover{background:rgba(255,255,255,.36)}.hq button.pri{background:#fff;color:#D9531A}
+.hl{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 11px;font-size:12.5px;margin-bottom:8px}
+.hl i{width:8px;height:8px;border-radius:50%;background:#7CFFC0;box-shadow:0 0 0 3px rgba(124,255,192,.3)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+.kp{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #F0EAE2;border-radius:18px;padding:15px 16px;box-shadow:0 2px 10px rgba(60,30,10,.05);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.kp:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(60,30,10,.11)}
+.kp.warn{border-color:#F7C9AE;background:linear-gradient(135deg,#fff,#FFF6F0)}
+.ki{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;flex:none}
+.ki svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kp b{display:block;font-size:27px;line-height:1.1}.kp small{color:var(--mute);font-size:13.5px}
+.kp em{font-style:normal;font-size:12px;color:var(--mute);display:block;margin-top:1px}
+.g3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));margin-top:14px;align-items:start}
+.card.pn{border:1px solid #F0EAE2}.card.pn h3{display:flex;align-items:center;gap:8px}
+.card.pn h3 span{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--mute)}
+.ringw{display:flex;align-items:center;gap:18px}.ring{flex:none;position:relative;width:128px;height:128px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}.ring small{display:block;font-size:11.5px;color:var(--mute);font-weight:400;text-align:center;margin-top:-6px}
+.fls{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl{background:#F8F4EE;border-radius:12px;padding:8px 10px}.fl small{color:var(--mute);display:block;font-size:12px}.fl b{font-size:18px}
+.stk{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#EADFD3;margin:6px 0 10px}.stk i{display:block;height:100%}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px}.lgd span{display:inline-flex;align-items:center;gap:6px}.lgd u{display:inline-block;width:10px;height:10px;border-radius:3px;text-decoration:none}.lgd b{color:var(--ink)}
+.tl{position:relative;margin:0;padding:0;list-style:none}.tl li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #F4EEE6;align-items:flex-start}.tl li:last-child{border:0}
+.td{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}.td svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tl b{font-weight:500;display:block;line-height:1.35;word-break:break-word}.tl small{color:var(--mute);font-size:12.5px}
+.nv{transition:background .15s,transform .15s}.nv:hover{transform:translateX(2px)}
+.card.form{border:1px solid #F0EAE2}.item{border:1px solid #F0EAE2}
 </style>
 </head>
 <body>
@@ -165,15 +198,24 @@ const warn=()=>ERR?`<div class="banner e">${ERR=="net"?"เชื่อมต่
 const V={};
 const empty=t=>`<div class="empty">${t}</div>`;
 /* home */
-V.home={title:"ภาพรวม",sub:"สรุปการใช้งานแอปแบบเรียลไทม์",form:()=>"",
+V.home={title:"ภาพรวม",sub:"",form:()=>"",
  async load(){const L=p=>G(p).catch(e=>{fail(e);return[]});
-  const [nw,rp,rq,sk,rb,ps,ck,ev]=await Promise.all([L("news?select=id"),L("reports?select=id,kind,detail,status,created_at&order=created_at.desc&limit=200"),L("requests?select=*&order=created_at.desc&limit=200"),L("seat_bookings?select=id"),L("room_bookings?select=id,d"),L("posts?select=id"),L("checkins?select=id,d"),L("events?select=id")]);
+  const [nw,rp,rq,sk,rb,ps,ck,ev]=await Promise.all([L("news?select=id,title,created_at&order=created_at.desc&limit=200"),L("reports?select=id,kind,detail,status,created_at&order=created_at.desc&limit=200"),L("requests?select=*&order=created_at.desc&limit=200"),L("seat_bookings?select=id,floor"),L("room_bookings?select=id,d"),L("posts?select=id,tag,body,created_at&order=created_at.desc&limit=200"),L("checkins?select=id,d"),L("events?select=id")]);
   const t=td0(),pr=rp.filter(r=>r.status!="แก้ไขเสร็จ").length,pq=rq.filter(r=>r.status!="rejected"&&(r.step|0)<4).length;BADGE={rep:pr,req:pq};
-  const st=(l,v,c,v2)=>`<div class="card stat ${v2?"cl":""}" ${v2?`data-go="${v2}"`:""}><i style="background:${c}"></i><small>${l}</small><b>${v}</b></div>`;
-  const pc=Math.round(sk.length/SEATS*100);
-  return `<div class="grid g4">${st("ข่าวที่เผยแพร่",nw.length,"var(--o)","news")}${st("แจ้งปัญหารอดำเนินการ",pr,"var(--p)","rep")}${st("คำร้องรออนุมัติ",pq,"var(--v)","req")}${st("เช็กชื่อวันนี้",ck.filter(c=>c.d==t).length,"var(--g)","att")}${st("ที่นั่งห้องสมุดที่จอง",sk.length+" / "+SEATS,"var(--b)","seat")}${st("ห้องกลุ่มที่จอง (ตั้งแต่วันนี้)",rb.filter(r=>r.d>=t).length,"var(--o)","room")}${st("โพสต์ในชุมชน",ps.length,"var(--v)","comm")}${st("กิจกรรมที่เพิ่ม",ev.length,"var(--g)","evt")}</div>
-  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>ความหนาแน่นห้องสมุด</h3><div class="bar"><i style="width:${pc}%"></i></div><p class="mute" style="margin:8px 0 0">${pc}% · จองแล้ว ${sk.length} จาก ${SEATS} ที่นั่ง (ชั้น 1–4)</p></div>
-  <div class="card"><h3>เรื่องล่าสุด</h3>${[...rp.slice(0,4).map(r=>[r.created_at,`<span class="chip p">แจ้งปัญหา</span>${esc(r.kind)} · ${esc(r.status||"")}`]),...rq.slice(0,4).map(r=>[r.created_at,`<span class="chip v">คำร้อง</span>${esc(r.no)} ${esc(r.code)}`])].sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).slice(0,6).map(x=>`<div style="padding:6px 0;border-bottom:1px solid #F1EBE3">${x[1]}<br><small class="mute">${tfmt(x[0])}</small></div>`).join("")||'<span class="mute">ยังไม่มีเรื่องเข้ามา</span>'}</div></div>`}};
+  const nm=ROLE=="staff"?"เจ้าหน้าที่":"อาจารย์",dt=new Date().toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const K=(k,l,v,c,bg,sub,w)=>`<div class="kp ${w?"warn":""}" data-go="${k}"><span class="ki" style="background:${bg};color:${c}">${ic(k)}</span><div><b>${v}</b><small>${l}</small>${sub?`<em>${sub}</em>`:""}</div></div>`;
+  const pc=Math.round(sk.length/SEATS*100),fc=f=>sk.filter(x=>x.floor==f).length;
+  const R=52,C=2*Math.PI*R,col=pc<35?"#2FAE7A":pc<65?"#E0A100":pc<85?"#F26A2E":"#D93A2F";
+  const rs=["รับเรื่องแล้ว","กำลังแก้ไข","แก้ไขเสร็จ"],rc=rs.map(x=>rp.filter(r=>(r.status||rs[0])==x).length),rt=Math.max(1,rp.length);
+  const rj=rq.filter(r=>r.status=="rejected").length,rd=rq.filter(r=>r.status!="rejected"&&(r.step|0)>=4).length,qt=Math.max(1,rq.length);
+  const seg=(vals,cols)=>vals.map((v,i)=>v?`<i style="width:${v}%;background:${cols[i]}"></i>`:"").join("");
+  const ev2=[...rp.slice(0,5).map(r=>[r.created_at,"rep","#E5487A","#FFE0EA",`แจ้งปัญหา · ${esc(r.kind)}`,esc(r.status||"รับเรื่องแล้ว")]),...rq.slice(0,5).map(r=>[r.created_at,"req","#8E6CF0","#ECE6FD",`คำร้อง ${esc(r.no)}`,esc(r.code||r.name||"")]),...ps.slice(0,5).map(r=>{const p=String(r.body||"").split("||");return[r.created_at,r.tag=="lost"?"lf":"comm",r.tag=="lost"?"#1F8A5A":"#2F8BD6",r.tag=="lost"?"#DDF5EA":"#DDF1FF",r.tag=="lost"?"ประกาศของหายได้คืน":"โพสต์ในชุมชน",esc(p[0]).slice(0,60)]}),...nw.slice(0,3).map(r=>[r.created_at,"news","#F26A2E","#FFE9DB","เผยแพร่ข่าว",esc(r.title||"").slice(0,60)])].sort((x,y)=>String(y[0]).localeCompare(String(x[0]))).slice(0,7);
+  const hq=ROLE=="staff"?`<button class="pri" data-go="news">เขียนข่าวใหม่</button><button data-go="rep">ดูแจ้งปัญหา</button><button data-go="req">ดูคำร้อง</button><button data-go="lf">โพสต์ของหายได้คืน</button>`:`<button class="pri" data-go="req">ดูคำร้อง</button><button data-go="att">เช็กชื่อ</button><button data-go="news">เขียนข่าวใหม่</button>`;
+  return `<div class="hero"><span class="hl"><i></i>ข้อมูลเรียลไทม์</span><small>${dt}</small><h2>สวัสดี ${nm}</h2><p>${pr+pq?`วันนี้มีแจ้งปัญหา ${pr} เรื่อง และคำร้อง ${pq} เรื่อง รอดำเนินการ`:"ไม่มีเรื่องค้าง ทุกอย่างเรียบร้อยดี"}</p><div class="hq">${hq}</div></div>
+  <div class="kpis">${K("news","ข่าวที่เผยแพร่",nw.length,"#F26A2E","#FFE9DB")}${K("rep","แจ้งปัญหารอดำเนินการ",pr,"#E5487A","#FFE0EA",pr?"ต้องดำเนินการ":"",pr)}${K("req","คำร้องรออนุมัติ",pq,"#8E6CF0","#ECE6FD",pq?"ต้องดำเนินการ":"",pq)}${K("att","เช็กชื่อวันนี้",ck.filter(c=>c.d==t).length,"#1F8A5A","#DDF5EA")}${K("seat","ที่นั่งห้องสมุดที่จอง",sk.length+" / "+SEATS,"#2F8BD6","#DDF1FF")}${K("room","ห้องกลุ่มที่จอง",rb.filter(r=>r.d>=t).length,"#F26A2E","#FFE9DB","ตั้งแต่วันนี้")}${K("comm","โพสต์ในชุมชน",ps.length,"#8E6CF0","#ECE6FD")}${K("evt","กิจกรรมที่เพิ่ม",ev.length,"#1F8A5A","#DDF5EA")}</div>
+  <div class="g3"><div class="card pn"><h3>ความหนาแน่นห้องสมุด<span>ชั้น 1–4</span></h3><div class="ringw"><div class="ring"><svg viewBox="0 0 128 128" width="128" height="128"><circle cx="64" cy="64" r="${R}" fill="none" stroke="#EFE7DD" stroke-width="13"/><circle cx="64" cy="64" r="${R}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(C*Math.min(pc,100)/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 64 64)"/></svg><b><span>${pc}%<small>จอง ${sk.length}/${SEATS}</small></span></b></div><div class="fls">${[1,2,3,4].map(f=>`<div class="fl"><small>ชั้น ${f}</small><b>${fc(f)}</b></div>`).join("")}</div></div></div>
+  <div class="card pn"><h3>สถานะงาน<span>แจ้งปัญหา ${rp.length} · คำร้อง ${rq.length}</span></h3><small class="mute">แจ้งปัญหา</small><div class="stk">${seg(rc.map(v=>v/rt*100),["#E5487A","#E0A100","#2FAE7A"])}</div><div class="lgd">${rs.map((x,i)=>`<span><u style="background:${["#E5487A","#E0A100","#2FAE7A"][i]}"></u>${x} <b>${rc[i]}</b></span>`).join("")}</div><small class="mute">คำร้อง</small><div class="stk">${seg([(qt-rd-rj)/qt*100,rd/qt*100,rj/qt*100],["#8E6CF0","#2FAE7A","#D93A2F"])}</div><div class="lgd"><span><u style="background:#8E6CF0"></u>รอดำเนินการ <b>${rq.length-rd-rj}</b></span><span><u style="background:#2FAE7A"></u>อนุมัติครบ <b>${rd}</b></span><span><u style="background:#D93A2F"></u>ไม่อนุมัติ <b>${rj}</b></span></div></div>
+  <div class="card pn"><h3>กิจกรรมล่าสุด</h3>${ev2.length?`<ul class="tl">${ev2.map(x=>`<li><span class="td" style="background:${x[3]};color:${x[2]}">${ic(x[1])}</span><div><b>${x[4]}${x[5]?` · ${x[5]}`:""}</b><small>${tfmt(x[0])}</small></div></li>`).join("")}</ul>`:'<span class="mute">ยังไม่มีเรื่องเข้ามา</span>'}</div></div>`}};
 /* news */
 const NS={scope:"all"};
 V.news={title:"ข่าวสาร",sub:"โพสต์ข่าวแล้วจะขึ้นในแอปนิสิตทันที",
