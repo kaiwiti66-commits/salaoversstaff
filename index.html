@@ -159,7 +159,7 @@ tr:last-child td{border-bottom:0}
   <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
   <div class="err" id="lerr"></div>
   <button class="btn" id="go">เข้าสู่ระบบ</button>
-  <div class="hint">รหัสตัวอย่าง สำหรับเจ้าหน้าที่ 1234 สำหรับอาจารย์ 5678</div>
+  <div class="hint">รหัสเข้าใช้งาน สำหรับเจ้าหน้าที่ 1234 สำหรับอาจารย์ 5678</div>
  </div>
 </div>
 <div id="shell" class="hide">
@@ -179,7 +179,7 @@ const tfmt=t=>{try{return new Date(t).toLocaleString("th-TH",{day:"numeric",mont
 const LIBS=["CITCOMS","สำนักงานหอสมุด (ห้องสมุดกลาง)","ห้องสมุดสาขาวิทยาศาสตร์และเทคโนโลยี","ห้องสมุดสาขาวิทยาศาสตร์สุขภาพ (HSL)"],RFN=["301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316","317","318","319","320","321","322–323"],RNM=r=>Math.floor(r/100)==1?(RFN[r%100]||r%100):(RMN[r%100]||r%100),RMN=["A","B","C","D"];
 const NCAT=["ประกาศ","ทุน","กิจกรรม","บริการ","วิชาการ","สอบ"],NFAC=["คณะวิทยาศาสตร์","คณะวิศวกรรมศาสตร์","คณะเภสัชศาสตร์","คณะเกษตรศาสตร์"];
 const RST=["รับเรื่องแล้ว","กำลังแก้ไข","แก้ไขเสร็จ"],RSTC=["o","v","g"];
-const QSTEPS=["ส่งคำร้อง","อาจารย์ที่ปรึกษาลงนาม","คณบดีลงนาม","คณะที่สังกัดวิชารับเรื่อง"];
+const DSTEPS=["ส่งคำขอแล้ว","ชำระค่าธรรมเนียม","ฝ่ายทะเบียนจัดทำเอกสาร","พร้อมรับเอกสาร"],QSTEPS=["ส่งคำร้อง","อาจารย์ที่ปรึกษาลงนาม","คณบดีลงนาม","คณะที่สังกัดวิชารับเรื่อง"];
 const rzImg=f=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const w=Math.min(720,im.width),h=Math.round(im.height*w/im.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);ok(c.toDataURL("image/jpeg",.72))};im.src=r.result};r.readAsDataURL(f)});
 const BEV=[["กิจกรรมเสลาเกม","สนามกีฬากลาง","ศุกร์นี้ 16:00"],["กิจกรรมจิตอาสา","กองกิจการนิสิต","เสาร์นี้ 09:00"],["กิจกรรมชมรมค่ายอาสาพัฒนา","ชมรมค่ายอาสาพัฒนา","อาทิตย์นี้ 08:30"]];
 const SEATS=214,NMS={"66312345":"สมหญิง","66312377":"สมชาย","66312399":"มานี"};
@@ -232,7 +232,7 @@ V.rep={title:"แจ้งปัญหา",sub:"เรื่องที่น�
 /* requests */
 V.req={title:"คำร้อง",sub:"ลงนามทีละขั้น นิสิตเห็นสถานะเปลี่ยนในแอป",form:()=>"",
  async load(){const r=await G("requests?select=*&order=created_at.desc&limit=100").catch(e=>{fail(e);return[]});
-  return r.length?r.map(x=>{const s=x.step|0,rj=x.status=="rejected",done=s>=4;return `<div class="item"><div class="hd"><span class="chip v">${esc(x.no||"คำร้อง")}</span><span class="chip ${rj?"r":done?"g":"o"}">${rj?"ไม่อนุมัติ":done?"อนุมัติครบ":"รอ"+QSTEPS[s]}</span><span class="t">${tfmt(x.created_at)}</span></div><div class="hd" style="margin-top:6px"><b>${esc(x.kind||"ขอเปลี่ยนแปลงรายวิชา")}</b></div><p>รหัสวิชา <b>${esc(x.code)}</b> · ${esc(x.name)}</p><div class="steps">${QSTEPS.map((l,i)=>`<i class="${i<s?"d":i==s&&!rj&&!done?"c":""}" title="${l}"></i>`).join("")}</div><small class="mute">${QSTEPS.map((l,i)=>(i<s?"✓ ":"")+l).join(" → ")}</small><div class="act"><input class="in" id="qn${x.id}" placeholder="หมายเหตุถึงนิสิต" value="${esc(x.note||"")}">${rj?`<button class="btn s sm" data-act="reqre" data-id="${x.id}">เปิดคำร้องใหม่</button>`:done?"":`<button class="btn g sm" data-act="reqok" data-id="${x.id}" data-s="${s}">ลงนาม: ${QSTEPS[s]}</button><button class="btn r sm" data-act="reqno" data-id="${x.id}">ไม่อนุมัติ</button>`}</div></div>`}).join(""):empty("ยังไม่มีคำร้องเข้ามา ให้ลองยื่นคำร้องจากแอปนิสิต")}};
+  return r.length?r.map(x=>{const s=x.step|0,rj=x.status=="rejected",done=s>=4,DS=String(x.no||"").startsWith("DC-"),QS=DS?DSTEPS:QSTEPS;return `<div class="item"><div class="hd"><span class="chip v">${esc(x.no||"คำร้อง")}</span><span class="chip ${rj?"r":done?"g":"o"}">${rj?"ไม่อนุมัติ":done?"อนุมัติครบ":"รอ"+QS[s]}</span><span class="t">${tfmt(x.created_at)}</span></div><div class="hd" style="margin-top:6px"><b>${esc(x.kind||"ขอเปลี่ยนแปลงรายวิชา")}</b></div><p>${DS?"รายการเอกสาร":"รหัสวิชา <b>"+esc(x.code)+"</b>"} · ${esc(x.name)}</p><div class="steps">${QS.map((l,i)=>`<i class="${i<s?"d":i==s&&!rj&&!done?"c":""}" title="${l}"></i>`).join("")}</div><small class="mute">${QS.map((l,i)=>(i<s?"✓ ":"")+l).join(" → ")}</small><div class="act"><input class="in" id="qn${x.id}" placeholder="หมายเหตุถึงนิสิต" value="${esc(x.note||"")}">${rj?`<button class="btn s sm" data-act="reqre" data-id="${x.id}">เปิดคำร้องใหม่</button>`:done?"":`<button class="btn g sm" data-act="reqok" data-id="${x.id}" data-s="${s}">ลงนาม: ${QS[s]}</button><button class="btn r sm" data-act="reqno" data-id="${x.id}">ไม่อนุมัติ</button>`}</div></div>`}).join(""):empty("ยังไม่มีคำร้องเข้ามา ให้ลองยื่นคำร้องจากแอปนิสิต")}};
 /* attendance */
 let AD=td0();
 V.att={title:"เช็กชื่อ",sub:"รายชื่อนิสิตที่เช็กชื่อผ่านแอป",
